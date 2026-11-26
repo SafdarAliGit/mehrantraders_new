@@ -11,7 +11,7 @@
 	];
 	const TRIGGER_FIELDS = [
 		"qty_pcs", "width", "length", "thickness", "density",
-		"tolerance", "foot", "meter", "uom", "item_group",
+		"tolerance", "foot", "meter", "custom_selling_uom", "item_group",
 	];
 
 	let coil_groups_promise = null;
@@ -45,9 +45,9 @@
 
 		if (item_group && coil_groups.has(item_group)) {
 			base = flt(row.width) * flt(row.length) * flt(row.thickness) * flt(row.density);
-		} else if (row.uom === "Foot") {
+		} else if (row.custom_selling_uom === "Foot") {
 			base = flt(row.foot);
-		} else if (row.uom === "Meter") {
+		} else if (row.custom_selling_uom === "Meter") {
 			base = flt(row.meter);
 		}
 
