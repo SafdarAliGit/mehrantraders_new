@@ -1,0 +1,29 @@
+{
+ "actions": [],
+ "creation": "2026-11-26 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": ["party", "item_code", "width", "length", "density", "qty_pcs", "weight"],
+ "fields": [
+  {"fieldname": "party", "fieldtype": "Link", "in_list_view": 1, "label": "Party", "options": "Customer"},
+  {"fieldname": "item_code", "fieldtype": "Link", "in_list_view": 1, "label": "Item Code", "options": "Item", "reqd": 1},
+  {"fieldname": "width", "fieldtype": "Float", "in_list_view": 1, "label": "Width", "precision": "2"},
+  {"fieldname": "length", "fieldtype": "Float", "in_list_view": 1, "label": "Length", "precision": "2"},
+  {"fieldname": "density", "fieldtype": "Float", "in_list_view": 1, "label": "Density", "precision": "2"},
+  {"fieldname": "qty_pcs", "fieldtype": "Int", "in_list_view": 1, "label": "Qty (Pcs)"},
+  {"description": "Width × Length × Density × Qty (Pcs)", "fieldname": "weight", "fieldtype": "Float", "in_list_view": 1, "label": "Weight", "precision": "2", "read_only": 1}
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-26 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mehrantraders New",
+ "name": "Sheet",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
