@@ -10,6 +10,7 @@ from frappe.utils import cint, flt
 class RollToSheet(Document):
 	def validate(self):
 		self.validate_source_rolls()
+		self.validate_sheet_items()
 		self.calculate_sheet_weights()
 		self.calculate_totals()
 
@@ -26,6 +27,19 @@ class RollToSheet(Document):
 				)
 			row.qty = flt(batch_qty, 2)
 
+	def validate_sheet_items(self):
+		for row in self.sheets:
+			if not (row.sales_order and row.item_code):
+				continue
+			if not frappe.db.exists(
+				"Sales Order Item", {"parent": row.sales_order, "item_code": row.item_code}
+			):
+				frappe.throw(
+					_("Row {0}: Item {1} does not exist in Sales Order {2}").format(
+						row.idx, frappe.bold(row.item_code), frappe.bold(row.sales_order)
+					)
+				)
+
 	def calculate_sheet_weights(self):
 		for row in self.sheets:
 			row.weight = flt(
@@ -36,3 +50,27 @@ class RollToSheet(Document):
 		self.total_roll_qty = flt(sum(flt(r.qty) for r in self.source_rolls), 2)
 		self.total_sheet_weight = flt(sum(flt(r.weight) for r in self.sheets), 2)
 		self.balance_weight = flt(flt(self.total_roll_qty) - flt(self.total_sheet_weight), 2)
+
+
+@frappe.whitelist()
+@frappe.validate_and_sanitize_search_inputs
+def get_sales_order_items(doctype, txt, searchfield, start, page_len, filters):
+	sales_order = filters.get("sales_order")
+	if not sales_order:
+		return []
+
+	soi = frappe.qb.DocType("Sales Order Item")
+	return (
+		frappe.qb.from_(soi)
+		.select(soi.item_code, soi.item_name)
+		.distinct()
+		.where(
+			(soi.parent == sales_order)
+			& (soi.parenttype == "Sales Order")
+			& ((soi.item_code.like(f"%{txt}%")) | (soi.item_name.like(f"%{txt}%")))
+		)
+		.orderby(soi.item_code)
+		.limit(page_len)
+		.offset(start)
+		.run()
+	)

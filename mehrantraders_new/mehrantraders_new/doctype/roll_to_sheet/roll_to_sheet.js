@@ -4,7 +4,7 @@
 frappe.ui.form.on("Roll To Sheet", {
 	setup(frm) {
 		frm.set_query("item_code", "source_rolls", () => ({
-			filters: { item_group: "Coil" },
+			filters: { item_group: ["descendants of (inclusive)", "Coil"] },
 		}));
 
 		frm.set_query("batch_no", "source_rolls", (doc, cdt, cdn) => {
@@ -13,6 +13,28 @@ frappe.ui.form.on("Roll To Sheet", {
 				frappe.throw(__("Please select Item Code first"));
 			}
 			return { filters: { item: row.item_code, disabled: 0 } };
+		});
+
+		frm.set_query("sales_order", "sheets", (doc, cdt, cdn) => {
+			const row = locals[cdt][cdn];
+
+			return {
+				filters: [
+					["customer", "=", row.party],
+					["status", "=", "To Deliver and Bill"]
+				]
+			};
+		});
+
+		frm.set_query("item_code", "sheets", (doc, cdt, cdn) => {
+			const row = locals[cdt][cdn];
+			if (!row.sales_order) {
+				frappe.throw(__("Please select Sales Order first"));
+			}
+			return {
+				query: "mehrantraders_new.mehrantraders_new.doctype.roll_to_sheet.roll_to_sheet.get_sales_order_items",
+				filters: { sales_order: row.sales_order },
+			};
 		});
 	},
 
@@ -49,6 +71,11 @@ frappe.ui.form.on("Source Roll", {
 });
 
 frappe.ui.form.on("Sheet", {
+	sales_order(frm, cdt, cdn) {
+		// Changing the Sales Order invalidates the selected item
+		frappe.model.set_value(cdt, cdn, "item_code", "");
+	},
+
 	width: calculate_sheet_weight,
 	length: calculate_sheet_weight,
 	density: calculate_sheet_weight,
