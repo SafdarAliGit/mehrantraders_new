@@ -50,6 +50,14 @@ frappe.ui.form.on("Roll To Sheet", {
 	refresh(frm) {
 		calculate_totals(frm);
 	},
+
+	cutting_rate_per_kg(frm) {
+		calculate_cutter_charges(frm);
+	},
+
+	weightbridge_weight(frm) {
+		calculate_cutter_charges(frm);
+	},
 });
 
 frappe.ui.form.on("Source Roll", {
@@ -107,6 +115,12 @@ function calculate_sheet_weight(frm, cdt, cdn) {
 	const row = locals[cdt][cdn];
 	const weight = flt(row.width) * flt(row.length) * flt(row.density) * cint(row.qty_pcs);
 	frappe.model.set_value(cdt, cdn, "weight", flt(weight, 2));
+}
+
+function calculate_cutter_charges(frm) {
+	if (frm.doc.docstatus !== 0) return;
+	const cutter_charges = flt(flt(frm.doc.cutting_rate_per_kg) * flt(frm.doc.weightbridge_weight), 2);
+	if (frm.doc.cutter_charges !== cutter_charges) frm.set_value("cutter_charges", cutter_charges);
 }
 
 function calculate_totals(frm) {
