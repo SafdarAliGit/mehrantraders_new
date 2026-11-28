@@ -3,6 +3,15 @@
 
 frappe.ui.form.on("Roll To Sheet", {
 	setup(frm) {
+		// Expense accounts: only transactionable (non-group), enabled ledgers
+		["cutter_charges_expense_account", "weightbridge_charges_expense_account","transportation_charges_expense_account"].forEach(
+			(fieldname) => {
+				frm.set_query(fieldname, () => ({
+					filters: { is_group: 0, root_type: "Expense", disabled: 0 },
+				}));
+			}
+		);
+
 		frm.set_query("item_code", "source_rolls", () => ({
 			filters: { item_group: ["descendants of (inclusive)", "Coil"] },
 		}));
@@ -85,6 +94,10 @@ frappe.ui.form.on("Sheet", {
 		calculate_totals(frm);
 	},
 
+	manual_weight(frm) {
+		calculate_totals(frm);
+	},
+
 	sheets_remove(frm) {
 		calculate_totals(frm);
 	},
@@ -108,9 +121,15 @@ function calculate_totals(frm) {
 		2
 	);
 	const balance_weight = flt(total_roll_qty - total_sheet_weight, 2);
+	const weightbridge_weight = flt(
+		(frm.doc.sheets || []).reduce((sum, r) => sum + flt(r.manual_weight), 0),
+		2
+	);
 
 	if (frm.doc.total_roll_qty !== total_roll_qty) frm.set_value("total_roll_qty", total_roll_qty);
 	if (frm.doc.total_sheet_weight !== total_sheet_weight)
 		frm.set_value("total_sheet_weight", total_sheet_weight);
 	if (frm.doc.balance_weight !== balance_weight) frm.set_value("balance_weight", balance_weight);
+	if (frm.doc.weightbridge_weight !== weightbridge_weight)
+		frm.set_value("weightbridge_weight", weightbridge_weight);
 }
