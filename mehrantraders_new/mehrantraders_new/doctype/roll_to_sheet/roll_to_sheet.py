@@ -20,7 +20,9 @@ class RollToSheet(Document):
 
 	def on_submit(self):
 		self.make_stock_entry()
-		self.make_charge_journal_entries()
+		mehran_settings = frappe.get_cached_doc("Mehran Settings")
+		if mehran_settings.enable_je_of_expenses_on_roll_to_sheet:
+			self.make_charge_journal_entries()
 
 	def on_cancel(self):
 		self.cancel_charge_journal_entries()
@@ -53,6 +55,11 @@ class RollToSheet(Document):
 		return charges
 
 	def validate_charges(self):
+		# Expense account and supplier are needed only when charges are booked via Journal Entry
+		mehran_settings = frappe.get_cached_doc("Mehran Settings")
+		if not mehran_settings.enable_je_of_expenses_on_roll_to_sheet:
+			return
+
 		for amount_field, account_field, party_field, _je_field, label in self.get_charges():
 			if flt(self.get(amount_field)) <= 0:
 				continue
@@ -188,9 +195,42 @@ class RollToSheet(Document):
 				},
 			)
 
+		mehran_settings = frappe.get_cached_doc("Mehran Settings")
+		if not mehran_settings.enable_je_of_expenses_on_roll_to_sheet:
+			self.add_charges_as_additional_costs(se)
+
 		se.insert()
 		se.submit()
 		self.db_set("stock_entry", se.name)
+
+	def add_charges_as_additional_costs(self, se):
+		"""Add charges to Stock Entry Additional Costs so they are included in the sheets' valuation"""
+		charges = [(label, flt(self.get(amount_field))) for amount_field, _a, _p, _j, label in self.get_charges()]
+		charges = [(label, amount) for label, amount in charges if amount > 0]
+		if not charges:
+			return
+
+		expense_account = frappe.get_cached_value(
+			"Company", se.company, "expenses_included_in_valuation"
+		)
+		if not expense_account:
+			frappe.throw(
+				_("Please set Expenses Included In Valuation account in Company {0}").format(
+					frappe.bold(se.company)
+				)
+			)
+
+		for label, amount in charges:
+			se.append(
+				"additional_costs",
+				{
+					"expense_account": expense_account,
+					"description": label,
+					"amount": amount,
+					"base_amount": amount,
+					"exchange_rate": 1,
+				},
+			)
 
 	def cancel_stock_entry(self):
 		if not self.stock_entry:

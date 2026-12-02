@@ -1,0 +1,48 @@
+{
+ "actions": [],
+ "creation": "2026-12-02 10:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "roll_to_sheet_section",
+  "enable_je_of_expenses_on_roll_to_sheet"
+ ],
+ "fields": [
+  {
+   "fieldname": "roll_to_sheet_section",
+   "fieldtype": "Section Break",
+   "label": "Roll To Sheet"
+  },
+  {
+   "default": "0",
+   "description": "If checked, on submit of Roll To Sheet a separate Journal Entry is posted for each charge (Cutter, Weightbridge, Transportation): Debit the charge's Expense Account, Credit the Supplier (Company Default Payable Account).<br>If unchecked, no Journal Entry is posted; the charges are added as Additional Costs in the Repack Stock Entry (against the Company's Expenses Included In Valuation account) and are included in the valuation of the sheets.",
+   "fieldname": "enable_je_of_expenses_on_roll_to_sheet",
+   "fieldtype": "Check",
+   "label": "Enable JE Of Expenses On Roll To Sheet"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-02 10:00:00",
+ "modified_by": "Administrator",
+ "module": "Mehrantraders New",
+ "name": "Mehran Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
