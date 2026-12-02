@@ -37,13 +37,17 @@ frappe.ui.form.on("Roll To Sheet", {
 
 		frm.set_query("item_code", "sheets", (doc, cdt, cdn) => {
 			const row = locals[cdt][cdn];
-			if (!row.sales_order) {
-				frappe.throw(__("Please select Sales Order first"));
-			}
+			if (row.sales_order) {
 			return {
 				query: "mehrantraders_new.mehrantraders_new.doctype.roll_to_sheet.roll_to_sheet.get_sales_order_items",
-				filters: { sales_order: row.sales_order },
+				filters: { sales_order: row.sales_order, item_group: row.item_group || "" },
 			};
+			}else{
+				return {
+					filters: { item_group: row.item_group || "" },
+				};
+			}
+			
 		});
 	},
 
@@ -90,6 +94,11 @@ frappe.ui.form.on("Source Roll", {
 frappe.ui.form.on("Sheet", {
 	sales_order(frm, cdt, cdn) {
 		// Changing the Sales Order invalidates the selected item
+		frappe.model.set_value(cdt, cdn, "item_code", "");
+	},
+
+	item_group(frm, cdt, cdn) {
+		// Changing the Item Group invalidates the selected item
 		frappe.model.set_value(cdt, cdn, "item_code", "");
 	},
 

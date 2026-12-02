@@ -286,8 +286,11 @@ def get_sales_order_items(doctype, txt, searchfield, start, page_len, filters):
 		return []
 
 	soi = frappe.qb.DocType("Sales Order Item")
-	return (
+	item = frappe.qb.DocType("Item")
+	query = (
 		frappe.qb.from_(soi)
+		.inner_join(item)
+		.on(item.name == soi.item_code)
 		.select(soi.item_code, soi.item_name)
 		.distinct()
 		.where(
@@ -295,7 +298,15 @@ def get_sales_order_items(doctype, txt, searchfield, start, page_len, filters):
 			& (soi.parenttype == "Sales Order")
 			& ((soi.item_code.like(f"%{txt}%")) | (soi.item_name.like(f"%{txt}%")))
 		)
-		.orderby(soi.item_code)
+	)
+
+	item_group = filters.get("item_group")
+	if item_group:
+		item_groups = [item_group, *frappe.db.get_descendants("Item Group", item_group)]
+		query = query.where(item.item_group.isin(item_groups))
+
+	return (
+		query.orderby(soi.item_code)
 		.limit(page_len)
 		.offset(start)
 		.run()
