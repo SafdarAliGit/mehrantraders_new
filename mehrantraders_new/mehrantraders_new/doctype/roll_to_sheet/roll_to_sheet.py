@@ -192,6 +192,7 @@ class RollToSheet(Document):
 					"use_serial_batch_fields": 1 if row.batch else 0,
 					"qty": flt(row.manual_weight),
 					"is_finished_item": 1,
+					"set_basic_rate_manually": 1,
 				},
 			)
 
