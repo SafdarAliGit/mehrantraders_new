@@ -4,3 +4,4 @@
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
+mehrantraders_new.patches.move_weight_calc_to_item

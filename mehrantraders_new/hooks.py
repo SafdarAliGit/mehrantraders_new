@@ -28,6 +28,14 @@ app_license = "mit"
 # app_include_css = "/assets/mehrantraders_new/css/mehrantraders_new.css"
 app_include_js = "/assets/mehrantraders_new/js/qty_calc.js"
 
+doctype_js = {"Item": "public/js/item.js"}
+
+doc_events = {
+	"Item": {
+		"validate": "mehrantraders_new.item.calculate_base",
+	},
+}
+
 # include js, css files in header of web template
 # web_include_css = "/assets/mehrantraders_new/css/mehrantraders_new.css"
 # web_include_js = "/assets/mehrantraders_new/js/mehrantraders_new.js"
