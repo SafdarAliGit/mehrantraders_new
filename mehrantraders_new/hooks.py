@@ -32,7 +32,7 @@ doctype_js = {"Item": "public/js/item.js"}
 
 doc_events = {
 	"Item": {
-		"validate": "mehrantraders_new.item.calculate_base",
+		"validate": "mehrantraders_new.item.calculate_weight_per_unit",
 	},
 }
 
