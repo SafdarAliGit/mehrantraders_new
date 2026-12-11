@@ -34,14 +34,16 @@ def is_sheet_item_group(item_group=None):
 
 
 def set_density_default():
-	"""after_migrate: make sure the Item-density custom field carries DEFAULT_DENSITY
-	(same as custom/item.json), in case the custom/ sync did not apply it."""
+	"""after_migrate: make the Item-density default from custom/item.json show up.
+
+	bench migrate clears the cache *before* it syncs custom/*.json and not after, so a
+	meta cached in between stays stale (no default on the form). Clearing the Item
+	cache here also resets metadata_version, so browsers drop their cached Item meta."""
 	cf = frappe.db.get_value(
 		"Custom Field", {"dt": "Item", "fieldname": "density"}, ["name", "default", "precision"], as_dict=True
 	)
-	if not cf or (flt(cf.default) == DEFAULT_DENSITY and cf.precision == "8"):
-		return
+	if cf and (flt(cf.default) != DEFAULT_DENSITY or cf.precision != "8"):
+		frappe.db.set_value("Custom Field", cf.name, {"default": "0.00000785", "precision": "8"})
+		frappe.db.updatedb("Item")  # sync the tabItem.density column default
 
-	frappe.db.set_value("Custom Field", cf.name, {"default": "0.00000785", "precision": "8"})
-	frappe.db.updatedb("Item")  # sync the tabItem.density column default
 	frappe.clear_cache(doctype="Item")

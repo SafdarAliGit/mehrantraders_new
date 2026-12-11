@@ -1,18 +1,7 @@
 // Item weight_per_unit = Width * Length * Thickness * Density
 // (mirrors mehrantraders_new.item.calculate_weight_per_unit)
-// Same as the Item-density custom field default. Used as a fallback because the
-// browser can keep a cached Item meta without the custom field's default.
-const DEFAULT_DENSITY = 0.00000785;
-
 frappe.ui.form.on("Item", {
-	refresh(frm) {
-		if (frm.is_new() && !flt(frm.doc.density)) {
-			// assign directly: set_value would round to the (possibly stale) precision
-			frm.doc.density = DEFAULT_DENSITY;
-			frm.refresh_field("density");
-		}
-		toggle_weight_calc_section(frm);
-	},
+	refresh: toggle_weight_calc_section,
 	item_group: toggle_weight_calc_section,
 	width: calculate_weight_per_unit,
 	length: calculate_weight_per_unit,
