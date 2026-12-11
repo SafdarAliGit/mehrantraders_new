@@ -2,6 +2,8 @@ import frappe
 from frappe.utils import flt
 
 SHEETS_ITEM_GROUP = "Sheets"
+# Same as the Item-density custom field default (steel, kg per mm³)
+DEFAULT_DENSITY = 0.00000785
 
 
 def calculate_weight_per_unit(doc, method=None):
@@ -9,6 +11,11 @@ def calculate_weight_per_unit(doc, method=None):
 
 	Only set when all four dimensions are filled, so a manually entered weight_per_unit
 	on other items is kept."""
+	# density is read-only; the browser may send 0 if it holds a cached Item meta
+	# from before the default was added, so fall back to the default here
+	if not flt(doc.density):
+		doc.density = DEFAULT_DENSITY
+
 	weight_per_unit = flt(doc.width) * flt(doc.length) * flt(doc.thickness) * flt(doc.density)
 	if weight_per_unit:
 		doc.weight_per_unit = weight_per_unit
