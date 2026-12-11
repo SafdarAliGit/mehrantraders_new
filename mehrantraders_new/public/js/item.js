@@ -5,14 +5,14 @@
 const DEFAULT_DENSITY = 0.00000785;
 
 frappe.ui.form.on("Item", {
-	onload(frm) {
+	refresh(frm) {
 		if (frm.is_new() && !flt(frm.doc.density)) {
 			// assign directly: set_value would round to the (possibly stale) precision
 			frm.doc.density = DEFAULT_DENSITY;
 			frm.refresh_field("density");
 		}
+		toggle_weight_calc_section(frm);
 	},
-	refresh: toggle_weight_calc_section,
 	item_group: toggle_weight_calc_section,
 	width: calculate_weight_per_unit,
 	length: calculate_weight_per_unit,
