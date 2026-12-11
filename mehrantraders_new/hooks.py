@@ -30,6 +30,8 @@ app_include_js = "/assets/mehrantraders_new/js/qty_calc.js"
 
 doctype_js = {"Item": "public/js/item.js"}
 
+after_migrate = ["mehrantraders_new.item.set_density_default"]
+
 doc_events = {
 	"Item": {
 		"validate": "mehrantraders_new.item.calculate_weight_per_unit",

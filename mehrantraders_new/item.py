@@ -31,3 +31,17 @@ def is_sheet_item_group(item_group=None):
 	sheets = frappe.db.get_value("Item Group", SHEETS_ITEM_GROUP, ["lft", "rgt"], as_dict=True)
 	group = frappe.db.get_value("Item Group", item_group, ["lft", "rgt"], as_dict=True)
 	return bool(group and sheets.lft < group.lft and group.rgt < sheets.rgt)
+
+
+def set_density_default():
+	"""after_migrate: make sure the Item-density custom field carries DEFAULT_DENSITY
+	(same as custom/item.json), in case the custom/ sync did not apply it."""
+	cf = frappe.db.get_value(
+		"Custom Field", {"dt": "Item", "fieldname": "density"}, ["name", "default", "precision"], as_dict=True
+	)
+	if not cf or (flt(cf.default) == DEFAULT_DENSITY and cf.precision == "8"):
+		return
+
+	frappe.db.set_value("Custom Field", cf.name, {"default": "0.00000785", "precision": "8"})
+	frappe.db.updatedb("Item")  # sync the tabItem.density column default
+	frappe.clear_cache(doctype="Item")
