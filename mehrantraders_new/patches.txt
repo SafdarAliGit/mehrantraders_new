@@ -6,3 +6,5 @@
 # Patches added in this section will be executed after doctypes are migrated
 mehrantraders_new.patches.move_weight_calc_to_item
 mehrantraders_new.patches.replace_base_with_weight_per_unit
+mehrantraders_new.patches.remove_item_weight_calc_dimensions
+mehrantraders_new.patches.rename_item_custom_dimension_fields

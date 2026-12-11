@@ -16,7 +16,11 @@ def execute():
 
 	fix_quotation_item_field_order()
 
-	# fill weight_per_unit for existing items
+	# fill weight_per_unit for existing items (Item.width etc. were removed later)
+	if not frappe.db.has_column("Item", "width"):
+		frappe.clear_cache(doctype="Quotation Item")
+		return
+
 	for item in frappe.get_all(
 		"Item",
 		filters={"width": ["!=", 0]},
