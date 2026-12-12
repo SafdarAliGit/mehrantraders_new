@@ -28,7 +28,10 @@ app_license = "mit"
 # app_include_css = "/assets/mehrantraders_new/css/mehrantraders_new.css"
 app_include_js = "/assets/mehrantraders_new/js/qty_calc.js"
 
-doctype_js = {"Item": "public/js/item.js"}
+doctype_js = {
+	"Item": "public/js/item.js",
+	"Quotation": "public/js/quotation.js",
+}
 
 doc_events = {
 	"Item": {

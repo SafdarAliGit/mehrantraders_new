@@ -2,8 +2,7 @@
 //  Coil item groups:   qty = W * L * T * Density * Qty(pcs) * (1 + Tolerance%/100)
 //  Other item groups:  qty = (Foot or Meter, by row UOM) * Qty(pcs) * (1 + Tolerance%/100)
 //
-// Quotation Item ("Sheets" item groups only): qty = row.weight_per_unit * Qty(pcs) * (1 + Tolerance%/100),
-// where weight_per_unit (W * L * T * Density) is computed on the Item and fetched into the row.
+// Quotation Item logic lives in public/js/quotation.js.
 
 (function () {
 	const CHILD_DOCTYPES = [
@@ -74,48 +73,7 @@
 
 	CHILD_DOCTYPES.forEach((dt) => frappe.ui.form.on(dt, handlers));
 
-	// ---- Quotation Item ----
-	//  Only for items in "Sheets" or its child groups:
-	//  qty = row.weight_per_unit * Qty(pcs) * (1 + Tolerance%/100)
-	//  Runs on qty_pcs, tolerance and item_code. If qty_pcs or weight_per_unit is 0,
-	//  qty is left as entered.
-
-	let sheet_groups_promise = null;
-	function get_sheet_groups() {
-		if (!sheet_groups_promise) {
-			sheet_groups_promise = frappe
-				.xcall("mehrantraders_new.api.get_sheet_item_groups")
-				.then((groups) => new Set(groups || []))
-				.catch(() => {
-					sheet_groups_promise = null;
-					return new Set();
-				});
-		}
-		return sheet_groups_promise;
-	}
-
-	async function calculate_quotation_qty(frm, cdt, cdn) {
-		let row = locals[cdt][cdn];
-		if (!row || !row.item_code) return;
-
-		const [sheet_groups, item_group] = await Promise.all([get_sheet_groups(), get_item_group(row)]);
-		row = locals[cdt][cdn];
-		if (!row || !item_group || !sheet_groups.has(item_group)) return;
-
-		await set_qty(cdt, cdn, flt(row.weight_per_unit));
-	}
-
-	frappe.ui.form.on("Quotation Item", {
-		item_code(frm, cdt, cdn) {
-			// wait for ERPNext's item details (item_group, weight_per_unit) so our qty isn't overwritten
-			frappe.after_ajax(() => calculate_quotation_qty(frm, cdt, cdn));
-		},
-		qty_pcs: calculate_quotation_qty,
-		tolerance: calculate_quotation_qty,
-	});
-
 	window.mehrantraders_new = Object.assign(window.mehrantraders_new || {}, {
 		calculate_qty_from_pcs,
-		calculate_quotation_qty,
 	});
 })();
