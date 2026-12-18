@@ -31,11 +31,16 @@ app_include_js = "/assets/mehrantraders_new/js/qty_calc.js"
 doctype_js = {
 	"Item": "public/js/item.js",
 	"Quotation": "public/js/quotation.js",
+	"Delivery Note": "public/js/delivery_note.js",
 }
 
 doc_events = {
 	"Item": {
 		"validate": "mehrantraders_new.item.calculate_weight_per_unit",
+	},
+	"Delivery Note": {
+		"validate": "mehrantraders_new.delivery_note.set_weight_difference",
+		"before_submit": "mehrantraders_new.delivery_note.validate_weight_tolerance",
 	},
 }
 

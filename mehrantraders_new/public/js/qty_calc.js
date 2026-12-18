@@ -3,11 +3,12 @@
 //  Other item groups:  qty = (Foot or Meter, by row UOM) * Qty(pcs) * (1 + Tolerance%/100)
 //
 // Quotation Item logic lives in public/js/quotation.js.
+// Delivery Note Item is excluded on purpose: its qty is the actual (scale) weight and must
+// not be overwritten. See public/js/delivery_note.js.
 
 (function () {
 	const CHILD_DOCTYPES = [
 		"Sales Order Item",
-		"Delivery Note Item",
 		"Sales Invoice Item",
 	];
 	const TRIGGER_FIELDS = [
