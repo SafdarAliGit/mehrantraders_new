@@ -268,9 +268,8 @@ class RollToSheet(Document):
 
 	def calculate_sheet_weights(self):
 		for row in self.sheets:
-			row.weight = flt(
-				flt(row.weight_per_unit) * cint(row.qty_pcs)
-			)
+			row.weight = flt(row.weight_per_unit) * cint(row.qty_pcs)
+			
 
 	def calculate_totals(self):
 		self.total_roll_qty = flt(sum(flt(r.qty) for r in self.source_rolls), 2)
