@@ -21,7 +21,10 @@ frappe.ui.form.on("Roll To Sheet", {
 			if (!row.item_code) {
 				frappe.throw(__("Please select Item Code first"));
 			}
-			return { filters: { item: row.item_code, disabled: 0 } };
+			return { 
+				filters: 
+				{ item: row.item_code, disabled: 0, batch_qty: [">", 0] } 
+			};
 		});
 
 		frm.set_query("sales_order", "sheets", (doc, cdt, cdn) => {
