@@ -105,9 +105,9 @@ frappe.ui.form.on("Sheet", {
 		frappe.model.set_value(cdt, cdn, "item_code", "");
 	},
 
-	width: calculate_sheet_weight,
-	length: calculate_sheet_weight,
-	density: calculate_sheet_weight,
+	// width: calculate_sheet_weight,
+	// length: calculate_sheet_weight,
+	// density: calculate_sheet_weight,
 	qty_pcs: calculate_sheet_weight,
 
 	weight(frm) {
@@ -125,7 +125,7 @@ frappe.ui.form.on("Sheet", {
 
 function calculate_sheet_weight(frm, cdt, cdn) {
 	const row = locals[cdt][cdn];
-	const weight = flt(row.width) * flt(row.length) * flt(row.density) * cint(row.qty_pcs);
+	const weight =  flt(row.weight_per_unit) * cint(row.qty_pcs);
 	frappe.model.set_value(cdt, cdn, "weight", flt(weight, 2));
 }
 
