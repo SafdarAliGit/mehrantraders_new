@@ -32,6 +32,7 @@ doctype_js = {
 	"Item": "public/js/item.js",
 	"Quotation": "public/js/quotation.js",
 	"Delivery Note": "public/js/delivery_note.js",
+	"Purchase Order": "public/js/purchase_order.js",
 }
 
 doc_events = {
@@ -41,6 +42,9 @@ doc_events = {
 	"Delivery Note": {
 		"validate": "mehrantraders_new.delivery_note.set_weight_difference",
 		"before_submit": "mehrantraders_new.delivery_note.validate_weight_tolerance",
+	},
+	"Purchase Order": {
+		"validate": "mehrantraders_new.purchase_order.set_weight_difference",
 	},
 }
 
