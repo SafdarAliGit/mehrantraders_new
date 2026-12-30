@@ -49,7 +49,7 @@ doc_events = {
 	},
 	"Purchase Receipt": {
 		"validate": "mehrantraders_new.purchase_receipt.set_weight_difference",
-		"before_submit": "mehrantraders_new.purchase_receipt.validate_weight_tolerance",
+		"on_insert": "mehrantraders_new.purchase_receipt.validate_weight_tolerance",
 	},
 }
 
